@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Fiesta del NOC!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#140B2E; --pink:#FF4FD8; --cyan:#39E6FF; --amber:#FFC93C; --orange:#FF8A00;
+    --text:#fff; --soft:#E4DCFF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Luces de escenario ---------- */
+  .stage{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .beam{
+    position:absolute; top:-10vh; width:38vmax; height:130vh;
+    transform-origin:50% 0;
+    filter:blur(18px); mix-blend-mode:screen; opacity:.55;
+  }
+  .beam.b1{left:2%;  background:linear-gradient(180deg,rgba(255,79,216,.9),rgba(255,79,216,0) 75%); clip-path:polygon(46% 0,54% 0,100% 100%,0 100%); animation:sweepL 7s ease-in-out infinite alternate}
+  .beam.b2{right:2%; background:linear-gradient(180deg,rgba(57,230,255,.9),rgba(57,230,255,0) 75%); clip-path:polygon(46% 0,54% 0,100% 100%,0 100%); animation:sweepR 6s ease-in-out infinite alternate}
+  .beam.b3{left:calc(50% - 19vmax); background:linear-gradient(180deg,rgba(255,201,60,.8),rgba(255,201,60,0) 70%); clip-path:polygon(47% 0,53% 0,90% 100%,10% 100%); animation:sweepC 9s ease-in-out infinite alternate; opacity:.35}
+  @keyframes sweepL{from{transform:rotate(-28deg)}to{transform:rotate(22deg)}}
+  @keyframes sweepR{from{transform:rotate(26deg)}to{transform:rotate(-24deg)}}
+  @keyframes sweepC{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+
+  .glowfloor{position:fixed;left:-10%;right:-10%;bottom:-30vh;height:60vh;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(255,79,216,.35),transparent 60%);
+    animation:floor 4s ease-in-out infinite alternate}
+  @keyframes floor{from{opacity:.5;transform:scaleX(.9)}to{opacity:1;transform:scaleX(1.1)}}
+
+  .bubble{position:fixed;bottom:-20px;border-radius:50%;z-index:0;pointer-events:none;
+    border:2px solid rgba(255,201,60,.7); box-shadow:0 0 8px rgba(255,201,60,.6);
+    animation:rise linear infinite}
+  @keyframes rise{
+    0%{transform:translate(0,0);opacity:0}
+    10%{opacity:1}
+    100%{transform:translate(var(--drift),-110vh);opacity:0}
+  }
+
+  /* ---------- Contenido ---------- */
+  main{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:40px 22px 56px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px}
+
+  .pill{border:3px solid var(--cyan);border-radius:999px;padding:8px 22px;font-weight:700;
+    font-size:clamp(12px,3.4vw,15px);letter-spacing:4px;color:var(--cyan);
+    box-shadow:0 0 14px var(--cyan), inset 0 0 10px rgba(57,230,255,.4);
+    animation:pulseCyan 2.4s ease-in-out infinite}
+  @keyframes pulseCyan{50%{box-shadow:0 0 26px var(--cyan), inset 0 0 16px rgba(57,230,255,.6)}}
+
+  .title{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;font-weight:400}
+  .t1{font-family:Pacifico,cursive;font-size:clamp(48px,14vw,80px);line-height:1.25;color:#FFE6FA;
+    text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 40px var(--pink);
+    animation:flickerPink 5s infinite}
+  .t2{font-family:Bungee,sans-serif;font-size:clamp(72px,22vw,118px);line-height:1;color:#FFFDE6;
+    text-shadow:0 0 6px var(--amber),0 0 20px var(--amber),0 0 44px var(--orange);
+    animation:flickerAmber 3.7s infinite}
+  @keyframes flickerPink{
+    0%,18%,22%,25%,53%,57%,100%{opacity:1;text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 40px var(--pink)}
+    20%,24%,55%{opacity:.55;text-shadow:none}
+  }
+  @keyframes flickerAmber{
+    0%,40%,44%,100%{opacity:1;text-shadow:0 0 6px var(--amber),0 0 20px var(--amber),0 0 44px var(--orange)}
+    42%{opacity:.4;text-shadow:none}
+    70%{text-shadow:0 0 10px var(--amber),0 0 30px var(--amber),0 0 70px var(--orange)}
+  }
+
+  .mugs{width:170px;height:86px;filter:drop-shadow(0 0 6px var(--cyan))}
+  .mugs .l{transform-origin:60px 100px;animation:clinkL 2.2s ease-in-out infinite}
+  .mugs .r{transform-origin:160px 100px;animation:clinkR 2.2s ease-in-out infinite}
+  .mugs .spark{animation:spark 2.2s ease-in-out infinite;opacity:0}
+  @keyframes clinkL{0%,100%{transform:rotate(-14deg)}45%,55%{transform:rotate(4deg)}}
+  @keyframes clinkR{0%,100%{transform:rotate(14deg)}45%,55%{transform:rotate(-4deg)}}
+  @keyframes spark{0%,40%,70%,100%{opacity:0}50%,60%{opacity:1}}
+
+  .when{display:flex;gap:16px;width:100%}
+  .box{flex:1;border:2px solid var(--pink);border-radius:16px;padding:14px 10px;
+    box-shadow:0 0 12px rgba(255,79,216,.6);animation:pulsePink 3s ease-in-out infinite}
+  .box:nth-child(2){animation-delay:1.5s}
+  @keyframes pulsePink{50%{box-shadow:0 0 26px rgba(255,79,216,.95)}}
+  .box small{display:block;font-size:14px;letter-spacing:3px;color:#FFB3F0}
+  .box strong{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(30px,9vw,40px);line-height:1.15}
+
+  .tag{margin:0;font-size:18px;line-height:1.45;font-weight:500}
+  .tag span{color:var(--amber)}
+
+  /* ---------- Cómo llegar ---------- */
+  .route{width:100%;padding:24px 22px;border-radius:20px;
+    background:rgba(20,11,46,.75);backdrop-filter:blur(6px);
+    border:2px solid var(--cyan);box-shadow:0 0 18px rgba(57,230,255,.45)}
+  .route h2{margin:0 0 6px;font-family:Bungee,sans-serif;font-weight:400;font-size:24px;color:var(--cyan);
+    text-shadow:0 0 10px rgba(57,230,255,.7)}
+  .route p{margin:0 0 18px;font-size:16px;line-height:1.45;color:var(--soft)}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .go{flex:1 1 200px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;
+    border-radius:12px;font-family:Bungee,sans-serif;font-size:16px;text-decoration:none;
+    transition:transform .15s, box-shadow .2s}
+  .go:hover{transform:translateY(-2px)}
+  .go.gmaps{background:var(--amber);color:#140B2E;box-shadow:0 0 16px rgba(255,201,60,.7)}
+  .go.gmaps:hover{box-shadow:0 0 28px rgba(255,201,60,.95);color:#140B2E}
+  .go.waze{background:transparent;color:var(--cyan);border:2px solid var(--cyan);box-shadow:0 0 12px rgba(57,230,255,.5)}
+  .go.waze:hover{box-shadow:0 0 24px rgba(57,230,255,.9);color:#fff}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important}
+    .bubble{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" aria-hidden="true">
+  <div class="beam b1"></div>
+  <div class="beam b2"></div>
+  <div class="beam b3"></div>
+</div>
+<div class="glowfloor" aria-hidden="true"></div>
+<div id="bubbles" aria-hidden="true"></div>
+
+<main>
+  <div class="pill">TE ESPERAMOS PARA FESTEJARLO</div>
+
+  <h1 class="title">
+    <span class="t1">¡Fiesta del</span>
+    <span class="t2">NOC!</span>
+  </h1>
+
+  <svg class="mugs" viewBox="0 0 220 110" fill="none" stroke="#39E6FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="l"><rect x="30" y="30" width="56" height="72" rx="6"/><path d="M30 44H20a9 9 0 0 0-9 9v22a9 9 0 0 0 9 9h10"/><path d="M28 34c-2-12 10-16 16-10 4-10 18-12 22-2 8-6 20-2 18 10"/><path d="M48 50v40M66 50v40" stroke-width="3" opacity=".6"/></g>
+    <g class="r"><rect x="134" y="30" width="56" height="72" rx="6"/><path d="M190 44h10a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9h-10"/><path d="M132 34c-2-12 10-16 16-10 4-10 18-12 22-2 8-6 20-2 18 10"/><path d="M152 50v40M170 50v40" stroke-width="3" opacity=".6"/></g>
+    <path class="spark" d="M110 4v12M96 10l6 9M124 10l-6 9" stroke="#FFC93C"/>
+  </svg>
+
+  <div class="when">
+    <div class="box"><small>VIERNES</small><strong>4 DIC</strong></div>
+    <div class="box"><small>A LAS</small><strong>19:00</strong></div>
+  </div>
+
+
+  <p class="tag">Nosotros ponemos el salón, la música y la banda de rock.<br><span>Ustedes, el ambiente y su bebida.</span></p>
+
+  <section class="route" aria-labelledby="llegar">
+    <h2 id="llegar">Cómo llegar</h2>
+    <p>Antigua Calz. de Guadalupe 154, San Marcos,<br>Azcapotzalco, 02020 Ciudad de México, CDMX</p>
+    <div class="btns">
+      <a class="go gmaps" href="https://www.google.com/maps/dir/?api=1&amp;destination=Antigua%20Calz.%20de%20Guadalupe%20154%2C%20San%20Marcos%2C%20Azcapotzalco%2C%2002020%20Ciudad%20de%20M%C3%A9xico%2C%20CDMX" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s-7-7.5-7-13a7 7 0 0 1 14 0c0 5.5-7 13-7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Google Maps
+      </a>
+      <a class="go waze" href="https://waze.com/ul?q=Antigua%20Calz.%20de%20Guadalupe%20154%2C%20San%20Marcos%2C%20Azcapotzalco%2C%2002020%20Ciudad%20de%20M%C3%A9xico&amp;navigate=yes" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+        Waze
+      </a>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Burbujas ---------- */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    const wrap = $('bubbles');
+    for (let i = 0; i < 22; i++) {
+      const b = document.createElement('span');
+      const s = 6 + Math.random() * 16;
+      b.className = 'bubble';
+      b.style.width = b.style.height = s + 'px';
+      b.style.left = (Math.random() * 100) + 'vw';
+      b.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      b.style.animationDuration = (7 + Math.random() * 9) + 's';
+      b.style.animationDelay = (-Math.random() * 14) + 's';
+      wrap.appendChild(b);
+    }
+  }
+})();
+</script>
+</body>
+</html>
